@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUPRA Visual Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* ── Theme variables ── */
+:root {
+  --bg:#000308;
+  --topbar-bg:rgba(10,10,10,0.9);   --topbar-border:rgba(178,255,0,0.2);
+  --logo-sub:rgba(255,255,255,0.3);
+  --btn-color:#B2FF00;              --btn-border:rgba(178,255,0,0.35);  --btn-hover-bg:rgba(178,255,0,0.1);
+  --btn-sec-border:rgba(255,255,255,0.15); --btn-sec-color:rgba(255,255,255,0.5);
+  --btn-sec-hover-border:rgba(255,255,255,0.4); --btn-sec-hover-color:#f0f0f0; --btn-sec-hover-bg:rgba(255,255,255,0.05);
+  --filename:rgba(255,255,255,0.35);
+  --panel-bg:rgba(8,8,8,0.88);      --panel-border:rgba(178,255,0,0.15);
+  --panel-scroll:rgba(178,255,0,0.2);
+  --panel-title:#B2FF00;            --panel-title-border:rgba(178,255,0,0.1);
+  --sec-label:rgba(255,255,255,0.25);
+  --row-label:rgba(255,255,255,0.55); --row-hover:#f0f0f0;
+  --row-disabled:rgba(255,255,255,0.2);
+  --num-border:#2a2a2a;             --num-bg:#141414;   --num-color:#f0f0f0;
+  --num-focus:rgba(178,255,0,0.4);
+  --divider:rgba(178,255,0,0.07);
+  --card-bg:rgba(8,8,8,0.92);       --card-border:rgba(178,255,0,0.25);
+  --card-shadow:rgba(0,0,0,0.7);    --card-name:#B2FF00;
+  --card-sec:rgba(255,255,255,0.3); --card-row-border:rgba(255,255,255,0.05);
+  --card-label:rgba(255,255,255,0.6); --card-ti:rgba(255,255,255,0.3);
+  --dc-pos:#B2FF00;                 --dc-neg:#5588ff;
+  --empty-title:rgba(178,255,0,0.5); --empty-sub:rgba(255,255,255,0.2);
+  --tip-bg:rgba(8,8,8,0.9);         --tip-border:rgba(178,255,0,0.2); --tip-color:#f0f0f0;
+  --loading:#B2FF00;
+}
+[data-theme="light"] {
+  --bg:#f2f5fa;
+  --topbar-bg:rgba(255,255,255,0.96); --topbar-border:rgba(0,30,100,0.10);
+  --logo-sub:rgba(0,0,0,0.30);
+  --btn-color:#5a7a00;              --btn-border:rgba(178,255,0,0.55); --btn-hover-bg:rgba(178,255,0,0.14);
+  --btn-sec-border:rgba(0,30,100,0.15); --btn-sec-color:rgba(0,20,80,0.45);
+  --btn-sec-hover-border:rgba(0,30,100,0.35); --btn-sec-hover-color:#0a1840; --btn-sec-hover-bg:rgba(0,30,100,0.05);
+  --filename:rgba(0,20,80,0.38);
+  --panel-bg:rgba(255,255,255,0.95); --panel-border:rgba(0,30,100,0.09);
+  --panel-scroll:rgba(0,30,100,0.12);
+  --panel-title:#0a1840;            --panel-title-border:rgba(0,30,100,0.07);
+  --sec-label:rgba(0,20,80,0.33);
+  --row-label:rgba(0,20,80,0.58);   --row-hover:#0a1840;
+  --row-disabled:rgba(0,20,80,0.18);
+  --num-border:rgba(0,30,100,0.14); --num-bg:#fff;      --num-color:#1a2040;
+  --num-focus:rgba(138,187,0,0.55);
+  --divider:rgba(0,30,100,0.06);
+  --card-bg:rgba(255,255,255,0.97); --card-border:rgba(0,30,100,0.12);
+  --card-shadow:rgba(0,20,80,0.10); --card-name:#0a1840;
+  --card-sec:rgba(0,20,80,0.33);    --card-row-border:rgba(0,20,80,0.06);
+  --card-label:rgba(0,20,80,0.62);  --card-ti:rgba(0,20,80,0.33);
+  --dc-pos:#5a7a00;                 --dc-neg:#1a44bb;
+  --empty-title:rgba(0,30,100,0.25); --empty-sub:rgba(0,20,80,0.28);
+  --tip-bg:rgba(255,255,255,0.97);  --tip-border:rgba(0,30,100,0.13); --tip-color:#1a2040;
+  --loading:#5a7a00;
+}
+
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Montserrat',sans-serif;color:var(--num-color)}
+#canvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block}
+
+/* TOP BAR */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:52px;z-index:100;
+  background:var(--topbar-bg);border-bottom:1px solid var(--topbar-border);
+  backdrop-filter:blur(12px);
+  display:flex;align-items:center;gap:12px;padding:0 20px;
+}
+.logo{font-size:14px;font-weight:800;color:#B2FF00;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.logo span{color:var(--logo-sub);font-weight:400}
+.topbar-spacer{flex:1}
+.tb-btn{
+  padding:6px 14px;border-radius:5px;font-size:11px;font-weight:700;font-family:'Montserrat',sans-serif;
+  cursor:pointer;border:1.5px solid var(--btn-border);background:transparent;
+  color:var(--btn-color);transition:all .15s;white-space:nowrap;letter-spacing:.04em;text-transform:uppercase;
+}
+.tb-btn:hover{background:var(--btn-hover-bg);border-color:var(--btn-color)}
+.tb-btn.secondary{border-color:var(--btn-sec-border);color:var(--btn-sec-color)}
+.tb-btn.secondary:hover{border-color:var(--btn-sec-hover-border);color:var(--btn-sec-hover-color);background:var(--btn-sec-hover-bg)}
+.tb-btn.icon-btn{padding:5px 10px;font-size:16px;letter-spacing:0;line-height:1}
+#filename-display{font-size:11px;color:var(--filename);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input[type=file]{display:none}
+
+/* SIMPLIFYER PANEL */
+#simplifyer{
+  position:fixed;top:52px;left:0;bottom:0;width:230px;z-index:90;
+  background:var(--panel-bg);border-right:1px solid var(--panel-border);
+  backdrop-filter:blur(14px);
+  overflow-y:auto;padding:0 0 20px 0;
+  scrollbar-width:thin;scrollbar-color:var(--panel-scroll) transparent;
+}
+#simplifyer::-webkit-scrollbar{width:3px}
+#simplifyer::-webkit-scrollbar-thumb{background:var(--panel-scroll);border-radius:2px}
+.panel-title{
+  padding:14px 16px 10px;font-size:10px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--panel-title);border-bottom:1px solid var(--panel-title-border);
+}
+.panel-section{padding:10px 16px 4px}
+.section-label{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--sec-label);margin-bottom:6px;display:block}
+.row{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-height:22px}
+.row label{font-size:11px;color:var(--row-label);flex:1;cursor:pointer;user-select:none;transition:color .15s}
+.row:hover label{color:var(--row-hover)}
+.row input[type=checkbox]{width:14px;height:14px;accent-color:#B2FF00;cursor:pointer;flex-shrink:0}
+.row input[type=number]{
+  width:56px;padding:2px 5px;border:1px solid var(--num-border);border-radius:4px;
+  background:var(--num-bg);color:var(--num-color);font-size:10px;font-family:'Montserrat',sans-serif;
+  outline:none;text-align:right;
+}
+.row input[type=number]:focus{border-color:var(--num-focus)}
+.row input[type=range]{flex:1;accent-color:#B2FF00;cursor:pointer}
+.row.disabled label{color:var(--row-disabled);pointer-events:none}
+.row.disabled input{opacity:0.3;pointer-events:none}
+.divider{height:1px;background:var(--divider);margin:4px 0}
+.scale-label{color:var(--sec-label)!important;font-size:10px}
+
+/* DETAIL CARD */
+#detail-card{
+  position:fixed;bottom:24px;right:24px;width:280px;z-index:200;
+  background:var(--card-bg);border:1px solid var(--card-border);border-radius:10px;
+  backdrop-filter:blur(16px);padding:18px;display:none;
+  box-shadow:0 8px 32px var(--card-shadow);
+}
+#detail-card .dc-name{font-size:18px;font-weight:800;color:var(--card-name);margin-bottom:14px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-section{margin-bottom:12px}
+.dc-section-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--card-sec);margin-bottom:5px}
+.dc-row{display:flex;justify-content:space-between;align-items:center;
+  padding:3px 0;border-bottom:1px solid var(--card-row-border)}
+.dc-row:last-child{border-bottom:none}
+.dc-label{font-size:11px;color:var(--card-label);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-val{font-size:11px;font-weight:700;min-width:40px;text-align:right}
+.dc-val.pos{color:var(--dc-pos)}
+.dc-val.neg{color:var(--dc-neg)}
+.dc-ti{font-size:10px;color:var(--card-ti);margin-top:8px;text-align:right}
+
+/* EMPTY STATE */
+#empty-state{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:50;text-align:center;pointer-events:none;
+}
+#empty-state .es-title{font-size:22px;font-weight:800;color:var(--empty-title);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+#empty-state .es-sub{font-size:12px;color:var(--empty-sub);letter-spacing:.04em}
+#empty-state .es-logo{font-size:52px;margin-bottom:16px;opacity:0.12;line-height:1}
+
+/* TOOLTIP */
+#tooltip{
+  position:fixed;z-index:300;pointer-events:none;display:none;
+  background:var(--tip-bg);border:1px solid var(--tip-border);border-radius:6px;
+  padding:6px 10px;font-size:11px;color:var(--tip-color);white-space:nowrap;
+  backdrop-filter:blur(8px);
+}
+
+/* LOADING */
+#loading{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:400;display:none;
+  font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--loading);
+}
+
+/* Theme transition */
+#topbar, #simplifyer, #detail-card, #tooltip, .tb-btn{transition:background .25s,border-color .25s,color .25s}
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<!-- TOP BAR -->
+<header id="topbar">
+  <span class="logo">SUPRA <span>Visual Explorer</span></span>
+  <span id="filename-display"></span>
+  <div class="topbar-spacer"></div>
+  <button class="tb-btn secondary" id="btn-open-sig">+ Significance Matrix</button>
+  <button class="tb-btn" id="btn-open">Open Impact Matrix</button>
+  <button class="tb-btn secondary" id="btn-save-jpg">Save JPG</button>
+  <button class="tb-btn secondary icon-btn" id="btn-theme" title="Toggle light / dark mode">☀</button>
+  <input type="file" id="file-impact" accept=".xlsx,.xls,.csv">
+  <input type="file" id="file-sig" accept=".xlsx,.xls,.csv">
+</header>
+
+<!-- SIMPLIFYER PANEL -->
+<aside id="simplifyer">
+  <div class="panel-title">Simplifyer</div>
+
+  <div class="panel-section">
+    <span class="section-label">Filter</span>
+    <div class="row disabled" id="row-sig">
+      <input type="checkbox" id="f-sig"> <label for="f-sig">Significance</label>
+      <input type="number" id="f-sig-val" value="0.05" step="0.01" min="0" max="1">
+    </div>
+    <div class="row">
+      <input type="checkbox" id="f-di"> <label for="f-di">Direct Impact</label>
+      <input type="number" id="f-di-val" value="0.10" step="0.01" min="0">
+    </div>
+    <div class="row">
+      <input type="checkbox" id="f-ti" checked> <label for="f-ti">Total Impact</label>
+      <input type="number" id="f-ti-val" value="0.05" step="0.01" min="0">
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="panel-section">
+    <span class="section-label">Appearance</span>
+    <div class="row">
+      <input type="checkbox" id="a-ballsize"> <label for="a-ballsize">Ball size by value</label>
+    </div>
+    <div class="row">
+      <label class="scale-label">Ball scale</label>
+      <input type="range" id="a-ballsize-val" min="0.3" max="2.5" step="0.1" value="1">
+    </div>
+    <div class="row">
+      <input type="checkbox" id="a-arcwidth" checked> <label for="a-arcwidth">Arc width by value</label>
+    </div>
+    <div class="row">
+      <label class="scale-label">Arc scale</label>
+      <input type="range" id="a-arcwidth-val" min="0.5" max="3" step="0.1" value="1">
+    </div>
+    <div class="row">
+      <input type="checkbox" id="a-flow" checked> <label for="a-flow">Energy flow animation</label>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="panel-section">
+    <span class="section-label">Labels</span>
+    <div class="row">
+      <input type="checkbox" id="l-labels" checked> <label for="l-labels">Show all labels</label>
+    </div>
+    <div class="row">
+      <input type="checkbox" id="l-di"> <label for="l-di">Show DI values</label>
+    </div>
+    <div class="row">
+      <input type="checkbox" id="l-kpi"> <label for="l-kpi">Show node KPIs</label>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="panel-section">
+    <span class="section-label">Navigation</span>
+    <div class="row">
+      <input type="checkbox" id="n-rotate"> <label for="n-rotate">Auto rotate</label>
+    </div>
+    <div class="row">
+      <input type="checkbox" id="n-topview"> <label for="n-topview">Top view</label>
+    </div>
+  </div>
+</aside>
+
+<!-- EMPTY STATE -->
+<div id="empty-state">
+  <div class="es-logo">◎</div>
+  <div class="es-title">SUPRA Visual Explorer</div>
+  <div class="es-sub">Open an impact matrix (Excel or CSV) to begin</div>
+</div>
+
+<!-- DETAIL CARD -->
+<div id="detail-card">
+  <div class="dc-name" id="dc-name"></div>
+  <div class="dc-section">
+    <div class="dc-section-label">Outgoing (causes)</div>
+    <div id="dc-out"></div>
+  </div>
+  <div class="dc-section">
+    <div class="dc-section-label">Incoming (effects on this node)</div>
+    <div id="dc-in"></div>
+  </div>
+  <div class="dc-ti" id="dc-ti"></div>
+</div>
+
+<div id="tooltip"></div>
+<div id="loading">Loading…</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/RoomEnvironment.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+
+<script>
+'use strict';
+
+// ─── Theme Config ────────────────────────────────────────────────────────────
+const THEMES = {
+  dark: {
+    clearColor: 0x000308,
+    ambient:    { color: 0x160830, intensity: 1.0 },
+    key:        { color: 0x4466cc, intensity: 1.4 },
+    fill:       { color: 0x001a66, intensity: 0.7 },
+    rim:        { color: 0xc8ff40, intensity: 0.5 },
+    glassColor: 0xddeeff,   glassTransmission: 0.80, glassMetal: 0.0,
+    glassEmissive: 0x020810, glassEmissiveInt: 0.12,
+    coreColor:  0x88bb00,   coreEmissive: 0x88cc00,  coreEmissiveInt: 1.8,
+    auraColor:  0x001540,   auraOpacity: 0.06,
+    ringColor:  0xB2FF00,   ringOpacity: 0.12,
+    ring2Color: 0x002266,   ring2Opacity: 0.05,
+    spriteBg:   'rgba(6,6,10,0.82)',  spriteFg: '#f0f0f0',
+    kpiBg:      'rgba(0,0,0,0.7)',    kpiFg: '#B2FF00',
+    diBg:       'rgba(0,0,0,0.65)',
+    focusGlassEmissive: 0xB2FF00, focusGlassInt: 0.4,
+    focusCoreEmissive:  0xB2FF00, focusCoreInt:  3.0,
+    focusAuraColor:     0xB2FF00, focusAuraOp:   0.16,
+    incomingTube: 0x88aaff,  incomingEmissive: 0x5577cc,
+    pulseBase: 1.5, pulseAmp: 0.7, auraOpBase: 0.04, auraOpAmp: 0.025,
+  },
+  light: {
+    clearColor: 0xf2f5fa,
+    ambient:    { color: 0xe8f0ff, intensity: 1.4 },
+    key:        { color: 0xffffff, intensity: 1.8 },
+    fill:       { color: 0xc0d8ff, intensity: 0.6 },
+    rim:        { color: 0xc8ff40, intensity: 0.3 },
+    glassColor: 0x0c1e50,   glassTransmission: 0.60, glassMetal: 0.15,
+    glassEmissive: 0x020810, glassEmissiveInt: 0.2,
+    coreColor:  0x88bb00,   coreEmissive: 0x99cc00,  coreEmissiveInt: 2.2,
+    auraColor:  0x0a1840,   auraOpacity: 0.06,
+    ringColor:  0x0a1840,   ringOpacity: 0.14,
+    ring2Color: 0xB2FF00,   ring2Opacity: 0.06,
+    spriteBg:   'rgba(255,255,255,0.93)', spriteFg: '#1a2040',
+    kpiBg:      'rgba(255,255,255,0.88)', kpiFg: '#5a7a00',
+    diBg:       'rgba(255,255,255,0.88)',
+    focusGlassEmissive: 0xB2FF00, focusGlassInt: 0.4,
+    focusCoreEmissive:  0xB2FF00, focusCoreInt:  3.5,
+    focusAuraColor:     0xB2FF00, focusAuraOp:   0.14,
+    incomingTube: 0x6688ff,  incomingEmissive: 0x4466cc,
+    pulseBase: 1.8, pulseAmp: 0.6, auraOpBase: 0.04, auraOpAmp: 0.022,
+  },
+};
+
+let currentTheme = 'dark';
+const T = () => THEMES[currentTheme];
+
+// ─── State ───────────────────────────────────────────────────────────────────
+const S = {
+  nodes: [], impactMatrix: [], totalMatrix: [], sigMatrix: null,
+  positions: [], nodeMeshes: [], labelSprites: [], diLabelSprites: [],
+  kpiSprites: [], arrowObjects: [], orbitRing: null, focusedNode: -1,
+  filterSig: false, sigThresh: 0.05,
+  filterDI:  false, diThresh:  0.10,
+  filterTI:  true,  tiThresh:  0.05,
+  ballAuto: false, ballScale: 1.0,
+  arcAuto:  true,  arcScale:  1.0,
+  showLabels: true, showDI: false, showKPI: false, showFlow: true,
+  autoRotate: false, topView: false,
+};
+
+// ─── Three.js Setup ──────────────────────────────────────────────────────────
+const canvas = document.getElementById('canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+if (THREE.SRGBColorSpace !== undefined) renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.setClearColor(T().clearColor, 1);
+
+const scene = new THREE.Scene();
+
+// Lights (stored so theme toggle can update them)
+const ambientLight = new THREE.AmbientLight(T().ambient.color, T().ambient.intensity);
+scene.add(ambientLight);
+const keyLight = new THREE.DirectionalLight(T().key.color, T().key.intensity);
+keyLight.position.set(12, 22, 12);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(T().fill.color, T().fill.intensity);
+fillLight.position.set(-12, 4, -8);
+scene.add(fillLight);
+const rimLight = new THREE.DirectionalLight(T().rim.color, T().rim.intensity);
+rimLight.position.set(0, -10, -18);
+scene.add(rimLight);
+
+// Environment map
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+const roomEnv = new THREE.RoomEnvironment();
+scene.environment = pmrem.fromScene(roomEnv).texture;
+roomEnv.dispose();
+
+// Camera + Controls
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 9, 30);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = 0.07;
+controls.minDistance = 4; controls.maxDistance = 90; controls.autoRotateSpeed = 0.7;
+
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+// ─── Particle field (rebuilt on theme toggle) ─────────────────────────────────
+let nebulaObjects = [];
+function buildNebula() {
+  nebulaObjects.forEach(o => scene.remove(o));
+  nebulaObjects = [];
+  const add = (pts, mat) => { const o = new THREE.Points(pts, mat); scene.add(o); nebulaObjects.push(o); };
+  const geo = (pts) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pts, 3)); return g; };
+
+  if (currentTheme === 'dark') {
+    // White stars
+    const sp = new Float32Array(400 * 3);
+    for (let i = 0; i < sp.length; i++) sp[i] = (Math.random() - 0.5) * 220;
+    add(geo(sp), new THREE.PointsMaterial({ color: 0xffffff, size: 0.07, transparent: true, opacity: 0.55 }));
+    // Navy cloud
+    const vp = new Float32Array(220 * 3);
+    for (let i = 0; i < 220; i++) { const r = 35+Math.random()*65, t = Math.random()*Math.PI*2, p = (Math.random()-.5)*Math.PI*.7; vp[i*3]=r*Math.cos(t)*Math.cos(p); vp[i*3+1]=r*Math.sin(p)*.5; vp[i*3+2]=r*Math.sin(t)*Math.cos(p); }
+    add(geo(vp), new THREE.PointsMaterial({ color: 0x001a66, size: 0.45, transparent: true, opacity: 0.28 }));
+    // Green wisps
+    const cp = new Float32Array(120 * 3);
+    for (let i = 0; i < 120; i++) { const r = 28+Math.random()*55, t = Math.random()*Math.PI*2, p = (Math.random()-.5)*Math.PI*.5; cp[i*3]=r*Math.cos(t)*Math.cos(p); cp[i*3+1]=r*Math.sin(p)*.35; cp[i*3+2]=r*Math.sin(t)*Math.cos(p); }
+    add(geo(cp), new THREE.PointsMaterial({ color: 0xB2FF00, size: 0.32, transparent: true, opacity: 0.16 }));
+  } else {
+    // Subtle grey dots
+    const gp = new Float32Array(280 * 3);
+    for (let i = 0; i < gp.length; i++) gp[i] = (Math.random() - 0.5) * 200;
+    add(geo(gp), new THREE.PointsMaterial({ color: 0x8899bb, size: 0.06, transparent: true, opacity: 0.22 }));
+    // Navy wisps
+    const np = new Float32Array(80 * 3);
+    for (let i = 0; i < 80; i++) { const r = 35+Math.random()*55, t = Math.random()*Math.PI*2, p = (Math.random()-.5)*Math.PI*.6; np[i*3]=r*Math.cos(t)*Math.cos(p); np[i*3+1]=r*Math.sin(p)*.4; np[i*3+2]=r*Math.sin(t)*Math.cos(p); }
+    add(geo(np), new THREE.PointsMaterial({ color: 0x0a1840, size: 0.25, transparent: true, opacity: 0.10 }));
+  }
+}
+buildNebula();
+
+// ─── Theme Toggle ─────────────────────────────────────────────────────────────
+function toggleTheme() {
+  currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+  document.body.style.background = currentTheme === 'dark' ? '#000308' : '#f2f5fa';
+  renderer.setClearColor(T().clearColor, 1);
+  ambientLight.color.setHex(T().ambient.color);   ambientLight.intensity = T().ambient.intensity;
+  keyLight.color.setHex(T().key.color);           keyLight.intensity = T().key.intensity;
+  fillLight.color.setHex(T().fill.color);         fillLight.intensity = T().fill.intensity;
+  rimLight.color.setHex(T().rim.color);           rimLight.intensity = T().rim.intensity;
+  buildNebula();
+  document.getElementById('btn-theme').textContent = currentTheme === 'dark' ? '☀' : '☾';
+  if (S.nodes.length > 0) rebuildScene();
+}
+document.getElementById('btn-theme').addEventListener('click', toggleTheme);
+
+// ─── Math: Total Impact ───────────────────────────────────────────────────────
+function matMul(A, B) { return A.map((r,i) => B[0].map((_,j) => r.reduce((s,_,k) => s+A[i][k]*B[k][j], 0))); }
+function matSub(A, B) { return A.map((r,i) => r.map((v,j) => v-B[i][j])); }
+function identity(n)  { return Array.from({length:n}, (_,i) => Array.from({length:n}, (_,j) => i===j?1:0)); }
+function matInv(M) {
+  const n=M.length, A=M.map(r=>[...r]), I=identity(n);
+  for (let c=0;c<n;c++) {
+    let pr=-1, pv=0;
+    for (let r=c;r<n;r++) if (Math.abs(A[r][c])>pv){pv=Math.abs(A[r][c]);pr=r;}
+    if (pr===-1||pv<1e-10) return null;
+    [A[c],A[pr]]=[A[pr],A[c]]; [I[c],I[pr]]=[I[pr],I[c]];
+    const s=A[c][c]; for (let j=0;j<n;j++){A[c][j]/=s;I[c][j]/=s;}
+    for (let r=0;r<n;r++){if(r===c)continue;const f=A[r][c];for(let j=0;j<n;j++){A[r][j]-=f*A[c][j];I[r][j]-=f*I[c][j];}}
+  }
+  return I;
+}
+function computeTotalImpact(B) {
+  const n=B.length, I=identity(n), inv=matInv(matSub(I,B));
+  if (!inv) return B;
+  const ti=matSub(matMul(inv,B),I);
+  return ti.map((r,i)=>r.map((v,j)=>i===j?0:v));
+}
+
+// ─── Helix Layout ─────────────────────────────────────────────────────────────
+function computeHelixPositions(n) {
+  if (n===1) return [new THREE.Vector3(0,0,0)];
+  const R=Math.max(6,n*0.7), turns=Math.max(0.75,n/8), H=Math.max(5,n*0.45);
+  return Array.from({length:n},(_,i)=>{
+    const t=i/(n-1), angle=t*turns*2*Math.PI;
+    return new THREE.Vector3(R*Math.cos(angle), H*(t-0.5), R*Math.sin(angle));
+  });
+}
+
+// ─── Label Sprite ─────────────────────────────────────────────────────────────
+function makeSprite(text, opts={}) {
+  const fs=opts.fontSize||22, pad=opts.padding||14;
+  const c=document.createElement('canvas'), ctx=c.getContext('2d');
+  ctx.font=`bold ${fs}px Montserrat,sans-serif`;
+  const tw=ctx.measureText(text).width;
+  c.width=tw+pad*2+6; c.height=fs+pad*1.2;
+  ctx.fillStyle=opts.bg||T().spriteBg;
+  const r2=6,w=c.width,h=c.height;
+  ctx.beginPath();ctx.moveTo(r2,0);ctx.lineTo(w-r2,0);ctx.quadraticCurveTo(w,0,w,r2);ctx.lineTo(w,h-r2);ctx.quadraticCurveTo(w,h,w-r2,h);ctx.lineTo(r2,h);ctx.quadraticCurveTo(0,h,0,h-r2);ctx.lineTo(0,r2);ctx.quadraticCurveTo(0,0,r2,0);ctx.closePath();ctx.fill();
+  if (!opts.noAccent){ctx.fillStyle='#B2FF00';ctx.fillRect(0,0,3,h);}
+  ctx.font=`bold ${fs}px Montserrat,sans-serif`;
+  ctx.fillStyle=opts.color||T().spriteFg;
+  ctx.fillText(text, pad+3, fs+(c.height-fs)/2-2);
+  const tex=new THREE.CanvasTexture(c);
+  const mat=new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true});
+  const sprite=new THREE.Sprite(mat);
+  sprite.scale.set(opts.scaleX||(c.width/100)*1.4, opts.scaleY||(c.height/100)*1.4, 1);
+  return sprite;
+}
+
+// ─── Arrow ────────────────────────────────────────────────────────────────────
+function createArrow(fromPos, toPos, value) {
+  const absVal=Math.abs(value), isPos=value>0;
+  const color=isPos?0xB2FF00:0x2255ee;
+  const mid=fromPos.clone().add(toPos).multiplyScalar(0.5);
+  const outDir=mid.clone().normalize();
+  if (outDir.length()<0.01) outDir.set(0,1,0);
+  mid.addScaledVector(outDir, Math.max(2,mid.length()*0.5));
+  const curve=new THREE.QuadraticBezierCurve3(fromPos, mid, toPos);
+  const thickness=S.arcAuto ? Math.max(0.012,absVal*0.10)*S.arcScale : 0.035*S.arcScale;
+  const opacity=Math.min(0.85, 0.35+absVal*0.75);
+  const mat=new THREE.MeshStandardMaterial({
+    color, emissive:new THREE.Color(color), emissiveIntensity:1.4,
+    metalness:0.0, roughness:0.1, transparent:true, opacity,
+  });
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,40,thickness,6,false), mat);
+  const tipPos=curve.getPoint(0.97), beforeTip=curve.getPoint(0.90);
+  const coneDir=tipPos.clone().sub(beforeTip).normalize();
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(thickness*3.2,thickness*9,8), mat.clone());
+  cone.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), coneDir);
+  cone.position.copy(tipPos);
+  const glowMat=new THREE.MeshBasicMaterial({color, transparent:true, opacity:Math.min(0.14,opacity*0.18), depthWrite:false});
+  const glow=new THREE.Mesh(new THREE.TubeGeometry(curve,20,thickness*5.5,5,false), glowMat);
+  scene.add(glow); scene.add(tube); scene.add(cone);
+  return {tube, cone, glow, mat, curve, value, color, thickness};
+}
+
+// ─── Scene Builder ────────────────────────────────────────────────────────────
+function clearScene() {
+  const rm=[...S.nodeMeshes,...S.labelSprites,...S.diLabelSprites,...S.kpiSprites];
+  S.nodeMeshes.forEach(m=>{if(m.userData.aura)rm.push(m.userData.aura);});
+  S.arrowObjects.forEach(a=>{rm.push(a.tube,a.cone,a.glow);if(a.diSprite)rm.push(a.diSprite);if(a.particles)a.particles.forEach(p=>rm.push(p));});
+  if(S.orbitRing){rm.push(S.orbitRing);if(S.orbitRing._glow)rm.push(S.orbitRing._glow);}
+  rm.forEach(o=>{if(o)scene.remove(o);});
+  S.nodeMeshes=[]; S.labelSprites=[]; S.diLabelSprites=[]; S.kpiSprites=[];
+  S.arrowObjects=[]; S.orbitRing=null; S.focusedNode=-1;
+  document.getElementById('detail-card').style.display='none';
+}
+
+function passesFilters(di, ti, sig) {
+  if (S.filterDI && Math.abs(di)<S.diThresh) return false;
+  if (S.filterTI && Math.abs(ti)<S.tiThresh) return false;
+  if (S.filterSig && S.sigMatrix && sig>S.sigThresh) return false;
+  return true;
+}
+
+function rebuildScene() {
+  clearScene();
+  const n=S.nodes.length;
+  if (n===0) return;
+  document.getElementById('empty-state').style.display='none';
+  S.positions=computeHelixPositions(n);
+  S.totalMatrix=computeTotalImpact(S.impactMatrix);
+  const nodeTI=S.nodes.map((_,i)=>S.totalMatrix[i].reduce((s,v)=>s+Math.abs(v),0));
+  const maxTI=Math.max(...nodeTI,0.001);
+
+  S.nodeMeshes=S.nodes.map((node,i)=>{
+    const baseSize=S.ballAuto?0.3+0.7*(nodeTI[i]/maxTI):0.5;
+    const size=baseSize*S.ballScale;
+
+    // Glass sphere — color/opacity changes with theme
+    const glassMat=new THREE.MeshPhysicalMaterial({
+      color:T().glassColor, metalness:T().glassMetal, roughness:0.04,
+      transmission:T().glassTransmission, thickness:size*1.2, ior:1.45,
+      envMapIntensity:2.5, transparent:true, opacity:1.0,
+      emissive:new THREE.Color(T().glassEmissive), emissiveIntensity:T().glassEmissiveInt,
+    });
+    const mesh=new THREE.Mesh(new THREE.SphereGeometry(size,48,48), glassMat);
+    mesh.position.copy(S.positions[i]);
+    mesh.userData={nodeIdx:i, baseSize, size};
+    scene.add(mesh);
+
+    // Inner core
+    const coreMat=new THREE.MeshStandardMaterial({
+      color:T().coreColor, emissive:new THREE.Color(T().coreEmissive),
+      emissiveIntensity:T().coreEmissiveInt, metalness:0.0, roughness:0.4,
+    });
+    const core=new THREE.Mesh(new THREE.SphereGeometry(size*0.32,16,16), coreMat);
+    mesh.add(core); mesh.userData.core=core;
+
+    // Outer aura
+    const auraMat=new THREE.MeshBasicMaterial({
+      color:T().auraColor, transparent:true, opacity:T().auraOpacity,
+      depthWrite:false, side:THREE.BackSide,
+    });
+    const aura=new THREE.Mesh(new THREE.SphereGeometry(size*1.85,16,16), auraMat);
+    scene.add(aura); aura.position.copy(S.positions[i]);
+    mesh.userData.aura=aura;
+
+    if (S.showLabels) {
+      const sprite=makeSprite(node.label);
+      sprite.position.copy(S.positions[i].clone().add(new THREE.Vector3(size+0.3,size+0.15,0)));
+      scene.add(sprite); S.labelSprites.push(sprite);
+    }
+    if (S.showKPI) {
+      const kpiSprite=makeSprite(`TI: ${nodeTI[i].toFixed(2)}`,{fontSize:14,bg:T().kpiBg,color:T().kpiFg,noAccent:true});
+      kpiSprite.position.copy(S.positions[i].clone().add(new THREE.Vector3(0,-(size+0.35),0)));
+      scene.add(kpiSprite); S.kpiSprites.push(kpiSprite);
+    }
+    return mesh;
+  });
+
+  // Arrows
+  let arrowCount=0;
+  for (let i=0;i<n;i++) for (let j=0;j<n;j++) {
+    if (i===j) continue;
+    const di=S.impactMatrix[i][j], ti=S.totalMatrix[i][j], sig=S.sigMatrix?S.sigMatrix[i][j]:0;
+    if (di===0||!passesFilters(di,ti,sig)||arrowCount>=300) continue;
+    const arrow=createArrow(S.positions[i],S.positions[j],di);
+    arrow.from=i; arrow.to=j; arrow.di=di; arrow.ti=ti;
+    if (S.showDI) {
+      const diSprite=makeSprite(di.toFixed(2),{
+        fontSize:13, bg:T().diBg, color:di>0?T().kpiFg:T().spriteFg==='#1a2040'?'#1a44bb':'#5588ff',
+        noAccent:true, scaleX:0.9, scaleY:0.35,
+      });
+      diSprite.position.copy(arrow.curve.getPoint(0.5));
+      scene.add(diSprite); arrow.diSprite=diSprite; S.diLabelSprites.push(diSprite);
+    }
+    S.arrowObjects.push(arrow); arrowCount++;
+
+    // Energy flow particles travelling in causal direction
+    const PPC = 3;
+    arrow.particles = [];
+    for (let p = 0; p < PPC; p++) {
+      const pt = arrow.thickness;
+      const pMat = new THREE.MeshBasicMaterial({color: arrow.color, transparent: true, opacity: 0.9, depthWrite: false});
+      const pMesh = new THREE.Mesh(new THREE.SphereGeometry(pt * 3.0, 5, 5), pMat);
+      pMesh.userData.t = p / PPC;
+      pMesh.userData.speed = 0.09 + Math.abs(arrow.di) * 0.20;
+      const gPMat = new THREE.MeshBasicMaterial({color: arrow.color, transparent: true, opacity: 0.18, depthWrite: false});
+      const gP = new THREE.Mesh(new THREE.SphereGeometry(pt * 8, 4, 4), gPMat);
+      pMesh.add(gP);
+      pMesh.position.copy(arrow.curve.getPoint(p / PPC));
+      scene.add(pMesh);
+      arrow.particles.push(pMesh);
+    }
+  }
+
+  // Orbit ring
+  const R=S.positions[0]?Math.sqrt(S.positions[0].x**2+S.positions[0].z**2):8;
+  S.orbitRing=new THREE.Mesh(new THREE.TorusGeometry(R,0.018,6,120),
+    new THREE.MeshBasicMaterial({color:T().ringColor,transparent:true,opacity:T().ringOpacity,depthWrite:false}));
+  S.orbitRing.rotation.x=Math.PI/2; scene.add(S.orbitRing);
+  const ring2=new THREE.Mesh(new THREE.TorusGeometry(R*1.02,0.06,4,120),
+    new THREE.MeshBasicMaterial({color:T().ring2Color,transparent:true,opacity:T().ring2Opacity,depthWrite:false}));
+  ring2.rotation.x=Math.PI/2; scene.add(ring2); S.orbitRing._glow=ring2;
+}
+
+// ─── Filters ──────────────────────────────────────────────────────────────────
+function syncState() {
+  S.filterSig=document.getElementById('f-sig').checked;   S.sigThresh=parseFloat(document.getElementById('f-sig-val').value)||0.05;
+  S.filterDI=document.getElementById('f-di').checked;     S.diThresh=parseFloat(document.getElementById('f-di-val').value)||0.1;
+  S.filterTI=document.getElementById('f-ti').checked;     S.tiThresh=parseFloat(document.getElementById('f-ti-val').value)||0.05;
+  S.ballAuto=document.getElementById('a-ballsize').checked; S.ballScale=parseFloat(document.getElementById('a-ballsize-val').value)||1;
+  S.arcAuto=document.getElementById('a-arcwidth').checked;  S.arcScale=parseFloat(document.getElementById('a-arcwidth-val').value)||1;
+  S.showLabels=document.getElementById('l-labels').checked; S.showDI=document.getElementById('l-di').checked; S.showKPI=document.getElementById('l-kpi').checked;
+  S.showFlow=document.getElementById('a-flow').checked;
+  S.autoRotate=document.getElementById('n-rotate').checked; S.topView=document.getElementById('n-topview').checked;
+  controls.autoRotate=S.autoRotate;
+}
+
+let rebuildTimer=null;
+function scheduleRebuild(){syncState();clearTimeout(rebuildTimer);rebuildTimer=setTimeout(rebuildScene,130);}
+document.querySelectorAll('#simplifyer input').forEach(el=>{el.addEventListener('change',scheduleRebuild);el.addEventListener('input',scheduleRebuild);});
+
+// ─── File Parsing ──────────────────────────────────────────────────────────────
+function parseWorkbook(wb) {
+  const ws=wb.Sheets[wb.SheetNames[0]], raw=XLSX.utils.sheet_to_json(ws,{header:1});
+  if (!raw||raw.length<2) return null;
+  const ef=raw[0].slice(1).map(v=>String(v||'').trim()).filter(Boolean);
+  const ca=raw.slice(1).map(r=>String(r[0]||'').trim()).filter(Boolean);
+  const labels=[...new Set([...ca,...ef])]; const n=labels.length; if (n===0) return null;
+  const matrix=Array.from({length:n},()=>new Array(n).fill(0));
+  for (let r=1;r<raw.length;r++){
+    const ci=labels.indexOf(String(raw[r][0]||'').trim()); if(ci<0)continue;
+    for(let c=1;c<raw[r].length&&(c-1)<ef.length;c++){
+      const ei=labels.indexOf(ef[c-1]); if(ei<0)continue;
+      const v=parseFloat(raw[r][c]); if(!isNaN(v))matrix[ci][ei]=v;
+    }
+  }
+  return {labels,matrix};
+}
+
+function loadImpactFile(file) {
+  document.getElementById('loading').style.display='block';
+  const reader=new FileReader();
+  reader.onload=evt=>{
+    try{
+      const isCsv=file.name.toLowerCase().endsWith('.csv');
+      const wb=isCsv?XLSX.read(evt.target.result,{type:'string'}):XLSX.read(evt.target.result,{type:'array'});
+      const result=parseWorkbook(wb);
+      if (!result){alert('Could not parse file.');return;}
+      S.nodes=result.labels.map((label,index)=>({label,index}));
+      S.impactMatrix=result.matrix; S.sigMatrix=null;
+      if (!isCsv&&wb.SheetNames.length>1){
+        const r2=parseWorkbook({Sheets:{s:wb.Sheets[wb.SheetNames[1]]},SheetNames:['s']});
+        if (r2&&r2.matrix.length===S.nodes.length){S.sigMatrix=r2.matrix;unlockSigFilter();}
+      }
+      document.getElementById('filename-display').textContent=file.name;
+      syncState(); rebuildScene();
+    }catch(e){console.error(e);alert('Error: '+e.message);}
+    finally{document.getElementById('loading').style.display='none';}
+  };
+  file.name.toLowerCase().endsWith('.csv')?reader.readAsText(file):reader.readAsArrayBuffer(file);
+}
+
+function loadSigFile(file) {
+  const reader=new FileReader();
+  reader.onload=evt=>{
+    try{
+      const isCsv=file.name.toLowerCase().endsWith('.csv');
+      const wb=isCsv?XLSX.read(evt.target.result,{type:'string'}):XLSX.read(evt.target.result,{type:'array'});
+      const result=parseWorkbook(wb);
+      if (!result||result.matrix.length!==S.nodes.length){alert('Significance matrix dimensions do not match.');return;}
+      S.sigMatrix=result.matrix; unlockSigFilter(); scheduleRebuild();
+    }catch(e){alert('Error: '+e.message);}
+  };
+  file.name.toLowerCase().endsWith('.csv')?reader.readAsText(file):reader.readAsArrayBuffer(file);
+}
+
+function unlockSigFilter(){document.getElementById('row-sig').classList.remove('disabled');}
+
+document.getElementById('btn-open').addEventListener('click',()=>document.getElementById('file-impact').click());
+document.getElementById('btn-open-sig').addEventListener('click',()=>{if(S.nodes.length===0){alert('Load an impact matrix first.');return;}document.getElementById('file-sig').click();});
+document.getElementById('file-impact').addEventListener('change',e=>{if(e.target.files[0])loadImpactFile(e.target.files[0]);e.target.value='';});
+document.getElementById('file-sig').addEventListener('change',e=>{if(e.target.files[0])loadSigFile(e.target.files[0]);e.target.value='';});
+
+document.getElementById('btn-save-jpg').addEventListener('click',()=>{
+  renderer.render(scene,camera);
+  const a=document.createElement('a'); a.href=renderer.domElement.toDataURL('image/jpeg',0.95);
+  a.download=`causal-network-${currentTheme}-${Date.now()}.jpg`; a.click();
+});
+
+// ─── Focus Mode ───────────────────────────────────────────────────────────────
+function setFocus(nodeIdx) {
+  S.focusedNode=nodeIdx;
+  // Reset all nodes to theme defaults
+  S.nodeMeshes.forEach(m=>{
+    m.material.emissive.setHex(T().glassEmissive); m.material.emissiveIntensity=T().glassEmissiveInt;
+    if(m.userData.core){m.userData.core.material.emissive.setHex(T().coreEmissive);m.userData.core.material.emissiveIntensity=T().coreEmissiveInt;}
+    if(m.userData.aura){m.userData.aura.material.color.setHex(T().auraColor);m.userData.aura.material.opacity=T().auraOpacity;}
+  });
+  // Reset arrows
+  S.arrowObjects.forEach(a=>{
+    const op=Math.min(0.85,0.35+Math.abs(a.value)*0.75);
+    a.tube.material.color.setHex(a.color); a.tube.material.emissive.setHex(a.color); a.tube.material.opacity=op;
+    a.cone.material.color.setHex(a.color); a.cone.material.emissive.setHex(a.color); a.cone.material.opacity=op;
+    if(a.glow)a.glow.material.opacity=Math.min(0.14,op*0.18);
+  });
+  if (nodeIdx<0){document.getElementById('detail-card').style.display='none';return;}
+
+  // Highlight focused node
+  const fm=S.nodeMeshes[nodeIdx];
+  fm.material.emissive.setHex(T().focusGlassEmissive); fm.material.emissiveIntensity=T().focusGlassInt;
+  if(fm.userData.core){fm.userData.core.material.emissive.setHex(T().focusCoreEmissive);fm.userData.core.material.emissiveIntensity=T().focusCoreInt;}
+  if(fm.userData.aura){fm.userData.aura.material.color.setHex(T().focusAuraColor);fm.userData.aura.material.opacity=T().focusAuraOp;}
+
+  S.arrowObjects.forEach(a=>{
+    if (a.from===nodeIdx){
+      const op=Math.min(0.95,0.55+Math.abs(a.value)); a.tube.material.opacity=op; a.cone.material.opacity=op;
+      if(a.glow)a.glow.material.opacity=op*0.28;
+    } else if (a.to===nodeIdx){
+      a.tube.material.color.setHex(T().incomingTube); a.tube.material.emissive.setHex(T().incomingEmissive);
+      a.cone.material.color.setHex(T().incomingTube); a.cone.material.emissive.setHex(T().incomingEmissive);
+      const op=Math.min(0.95,0.55+Math.abs(a.value)); a.tube.material.opacity=op; a.cone.material.opacity=op;
+      if(a.glow){a.glow.material.color.setHex(T().incomingEmissive);a.glow.material.opacity=op*0.22;}
+    } else {
+      a.tube.material.opacity=0.04; a.cone.material.opacity=0.04;
+      if(a.glow)a.glow.material.opacity=0.01;
+    }
+  });
+
+  // Detail card
+  const node=S.nodes[nodeIdx];
+  document.getElementById('dc-name').textContent=node.label;
+  const buildRows=(arr,el)=>{
+    el.innerHTML='';
+    (arr.length>0?arr.slice(0,6):[{label:'—',value:null}]).forEach(item=>{
+      const row=document.createElement('div'); row.className='dc-row';
+      const lbl=document.createElement('span'); lbl.className='dc-label'; lbl.textContent=item.label;
+      const val=document.createElement('span');
+      val.className='dc-val '+(item.value>0?'pos':item.value<0?'neg':'');
+      val.textContent=item.value!==null?item.value.toFixed(3):'';
+      row.appendChild(lbl); row.appendChild(val); el.appendChild(row);
+    });
+  };
+  const out=[];for(let j=0;j<S.nodes.length;j++){if(j===nodeIdx)continue;const v=S.impactMatrix[nodeIdx][j];if(v!==0)out.push({label:S.nodes[j].label,value:v});}
+  out.sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
+  buildRows(out,document.getElementById('dc-out'));
+  const inc=[];for(let i=0;i<S.nodes.length;i++){if(i===nodeIdx)continue;const v=S.impactMatrix[i][nodeIdx];if(v!==0)inc.push({label:S.nodes[i].label,value:v});}
+  inc.sort((a,b)=>Math.abs(b.value)-Math.abs(a.value));
+  buildRows(inc,document.getElementById('dc-in'));
+  const totalOut=S.totalMatrix[nodeIdx]?S.totalMatrix[nodeIdx].reduce((s,v)=>s+Math.abs(v),0):0;
+  document.getElementById('dc-ti').textContent=`Total outgoing impact: ${totalOut.toFixed(3)}`;
+  document.getElementById('detail-card').style.display='block';
+}
+
+renderer.domElement.addEventListener('click',e=>{
+  const rect=renderer.domElement.getBoundingClientRect();
+  mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const hits=raycaster.intersectObjects(S.nodeMeshes);
+  if (hits.length>0){const idx=hits[0].object.userData.nodeIdx;setFocus(idx===S.focusedNode?-1:idx);}
+  else if(S.focusedNode>=0)setFocus(-1);
+});
+
+const tooltip=document.getElementById('tooltip');
+renderer.domElement.addEventListener('mousemove',e=>{
+  const rect=renderer.domElement.getBoundingClientRect();
+  mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const hits=raycaster.intersectObjects(S.nodeMeshes);
+  if (hits.length>0){
+    tooltip.textContent=S.nodes[hits[0].object.userData.nodeIdx].label;
+    tooltip.style.display='block'; tooltip.style.left=(e.clientX+14)+'px'; tooltip.style.top=(e.clientY-8)+'px';
+    document.body.style.cursor='pointer';
+  } else {tooltip.style.display='none';document.body.style.cursor='';}
+});
+
+// ─── Render Loop ──────────────────────────────────────────────────────────────
+const CAM_TOP=new THREE.Vector3(0,55,0.01);
+let _lastFrameTime = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (S.topView){camera.position.lerp(CAM_TOP,0.06);camera.lookAt(0,0,0);controls.enabled=false;}
+  else{controls.enabled=true;}
+  const now=performance.now()*0.001;
+  const dt=Math.min(now-_lastFrameTime, 0.05);
+  _lastFrameTime=now;
+  const t=now;
+  S.nodeMeshes.forEach((m,i)=>{
+    if(S.focusedNode===i)return;
+    if(m.userData.core)m.userData.core.material.emissiveIntensity=T().pulseBase+T().pulseAmp*Math.sin(t*0.9+i*1.1);
+    if(m.userData.aura&&S.focusedNode<0)m.userData.aura.material.opacity=T().auraOpBase+T().auraOpAmp*Math.sin(t*0.7+i*0.9);
+  });
+
+  // Animate energy flow particles along causal arcs
+  S.arrowObjects.forEach(a=>{
+    if (!a.particles) return;
+    const visible = S.showFlow && a.tube.material.opacity > 0.08;
+    a.particles.forEach(p=>{
+      p.visible = visible;
+      if (!visible) return;
+      p.userData.t = (p.userData.t + p.userData.speed * dt) % 1.0;
+      const pos = a.curve.getPoint(p.userData.t);
+      p.position.copy(pos);
+      // Fade in/out near the endpoints so particles don't pop
+      const fade = Math.min(p.userData.t * 7, 1) * Math.min((1 - p.userData.t) * 7, 1);
+      p.material.opacity = 0.90 * fade;
+      if (p.children[0]) p.children[0].material.opacity = 0.20 * fade;
+    });
+  });
+
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+
+// ─── Resize ───────────────────────────────────────────────────────────────────
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+// ─── Opening dolly ────────────────────────────────────────────────────────────
+camera.position.set(0,18,70);
+const dollyTarget=new THREE.Vector3(0,9,30);
+let dollyDone=false;
+const _origCtrlUpdate=controls.update.bind(controls);
+controls.update=function(){
+  if(!dollyDone){
+    camera.position.lerp(dollyTarget,0.04);
+    if(camera.position.distanceTo(dollyTarget)<0.3){dollyDone=true;camera.position.copy(dollyTarget);}
+    camera.lookAt(0,0,0);
+  }
+  return _origCtrlUpdate();
+};
+
+// ─── Keyboard Shortcuts ───────────────────────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')setFocus(-1);
+  if(e.key==='t'||e.key==='T'){const cb=document.getElementById('n-topview');cb.checked=!cb.checked;scheduleRebuild();}
+  if(e.key==='r'||e.key==='R'){const cb=document.getElementById('n-rotate');cb.checked=!cb.checked;scheduleRebuild();}
+  if(e.key==='d'||e.key==='D')toggleTheme();
+});
+</script>
+</body>
+</html>

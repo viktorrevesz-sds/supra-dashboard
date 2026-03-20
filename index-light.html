@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUPRA Visual Explorer — Light</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#f2f5fa;font-family:'Montserrat',sans-serif;color:#1a2040}
+
+#canvas{position:fixed;top:0;left:0;width:100%;height:100%;display:block}
+
+/* TOP BAR */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:52px;z-index:100;
+  background:rgba(255,255,255,0.96);border-bottom:1px solid rgba(0,30,100,0.10);
+  backdrop-filter:blur(12px);
+  display:flex;align-items:center;gap:12px;padding:0 20px;
+  box-shadow:0 1px 12px rgba(0,20,80,0.06);
+}
+.logo{font-size:14px;font-weight:800;color:#B2FF00;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;flex-shrink:0}
+.logo span{color:rgba(0,0,0,0.30);font-weight:400}
+.topbar-spacer{flex:1}
+.tb-btn{
+  padding:6px 14px;border-radius:5px;font-size:11px;font-weight:700;font-family:'Montserrat',sans-serif;
+  cursor:pointer;border:1.5px solid rgba(178,255,0,0.55);background:transparent;
+  color:#5a7a00;transition:all .15s;white-space:nowrap;letter-spacing:.04em;text-transform:uppercase;
+}
+.tb-btn:hover{background:rgba(178,255,0,0.14);border-color:#8abb00;color:#3a5000}
+.tb-btn.secondary{border-color:rgba(0,30,100,0.15);color:rgba(0,20,80,0.45)}
+.tb-btn.secondary:hover{border-color:rgba(0,30,100,0.35);color:#0a1840;background:rgba(0,30,100,0.05)}
+#filename-display{font-size:11px;color:rgba(0,20,80,0.38);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+input[type=file]{display:none}
+
+/* SIMPLIFYER PANEL */
+#simplifyer{
+  position:fixed;top:52px;left:0;bottom:0;width:230px;z-index:90;
+  background:rgba(255,255,255,0.95);border-right:1px solid rgba(0,30,100,0.09);
+  backdrop-filter:blur(14px);
+  overflow-y:auto;padding:0 0 20px 0;
+  scrollbar-width:thin;scrollbar-color:rgba(0,30,100,0.12) transparent;
+  box-shadow:1px 0 12px rgba(0,20,80,0.05);
+}
+#simplifyer::-webkit-scrollbar{width:3px}
+#simplifyer::-webkit-scrollbar-thumb{background:rgba(0,30,100,0.12);border-radius:2px}
+.panel-title{
+  padding:14px 16px 10px;font-size:10px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:#0a1840;border-bottom:1px solid rgba(0,30,100,0.07);
+}
+.panel-section{padding:10px 16px 4px}
+.section-label{font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  color:rgba(0,20,80,0.33);margin-bottom:6px;display:block}
+.row{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-height:22px}
+.row label{font-size:11px;color:rgba(0,20,80,0.58);flex:1;cursor:pointer;user-select:none;transition:color .15s}
+.row:hover label{color:#0a1840}
+.row input[type=checkbox]{
+  width:14px;height:14px;accent-color:#8abb00;cursor:pointer;flex-shrink:0;
+}
+.row input[type=number]{
+  width:56px;padding:2px 5px;border:1px solid rgba(0,30,100,0.14);border-radius:4px;
+  background:#fff;color:#1a2040;font-size:10px;font-family:'Montserrat',sans-serif;
+  outline:none;text-align:right;
+}
+.row input[type=number]:focus{border-color:rgba(138,187,0,0.55)}
+.row input[type=range]{flex:1;accent-color:#8abb00;cursor:pointer}
+.row.disabled label{color:rgba(0,20,80,0.18);pointer-events:none}
+.row.disabled input{opacity:0.3;pointer-events:none}
+.divider{height:1px;background:rgba(0,30,100,0.06);margin:4px 0}
+
+/* DETAIL CARD */
+#detail-card{
+  position:fixed;bottom:24px;right:24px;width:280px;z-index:200;
+  background:rgba(255,255,255,0.97);border:1px solid rgba(0,30,100,0.12);border-radius:10px;
+  backdrop-filter:blur(16px);padding:18px;display:none;
+  box-shadow:0 8px 32px rgba(0,20,80,0.10);
+}
+#detail-card .dc-name{font-size:18px;font-weight:800;color:#0a1840;margin-bottom:14px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-section{margin-bottom:12px}
+.dc-section-label{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(0,20,80,0.33);margin-bottom:5px}
+.dc-row{display:flex;justify-content:space-between;align-items:center;
+  padding:3px 0;border-bottom:1px solid rgba(0,20,80,0.06)}
+.dc-row:last-child{border-bottom:none}
+.dc-label{font-size:11px;color:rgba(0,20,80,0.62);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-val{font-size:11px;font-weight:700;min-width:40px;text-align:right}
+.dc-val.pos{color:#5a7a00}
+.dc-val.neg{color:#1a44bb}
+.dc-ti{font-size:10px;color:rgba(0,20,80,0.33);margin-top:8px;text-align:right}
+
+/* EMPTY STATE OVERLAY */
+#empty-state{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:50;text-align:center;pointer-events:none;
+}
+#empty-state .es-title{font-size:22px;font-weight:800;color:rgba(0,30,100,0.25);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+#empty-state .es-sub{font-size:12px;color:rgba(0,20,80,0.28);letter-spacing:.04em}
+#empty-state .es-logo{font-size:52px;margin-bottom:16px;opacity:0.08;line-height:1}
+
+/* TOOLTIP */
+#tooltip{
+  position:fixed;z-index:300;pointer-events:none;display:none;
+  background:rgba(255,255,255,0.97);border:1px solid rgba(0,30,100,0.13);border-radius:6px;
+  padding:6px 10px;font-size:11px;color:#1a2040;white-space:nowrap;
+  backdrop-filter:blur(8px);box-shadow:0 4px 12px rgba(0,20,80,0.09);
+}
+
+/* LOADING INDICATOR */
+#loading{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);
+  z-index:400;display:none;
+  font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:#5a7a00;
+}
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<!-- TOP BAR -->
+<header id="topbar">
+  <span class="logo">SUPRA <span>Visual Explorer</span></span>
+  <span id="filename-display"></span>
+  <div class="topbar-spacer"></div>
+  <button class="tb-btn secondary" id="btn-open-sig">+ Significance Matrix</button>
+  <button class="tb-btn" id="btn-open">Open Impact Matrix</button>
+  <button class="tb-btn secondary" id="btn-save-jpg">Save JPG</button>
+  <input type="file" id="file-impact" accept=".xlsx,.xls,.csv">
+  <input type="file" id="file-sig" accept=".xlsx,.xls,.csv">
+</header>
+
+<!-- SIMPLIFYER PANEL -->
+<aside id="simplifyer">
+  <div class="panel-title">Simplifyer</div>
+
+  <div class="panel-section">
+    <span class="section-label">Filter</span>
+    <div class="row disabled" id="row-sig">
+      <input type="checkbox" id="f-sig"> <label for="f-sig">Significance</label>
+      <input type="number" id="f-sig-val" value="0.05" step="0.01" min="0" max="1">
+    </div>
+    <div class="row">
+      <input type="checkbox" id="f-di"> <label for="f-di">Direct Impact</label>
+      <input type="number" id="f-di-val" value="0.10" step="0.01" min="0">
+    </div>
+    <div class="row">
+      <input type="checkbox" id="f-ti" checked> <label for="f-ti">Total Impact</label>
+      <input type="number" id="f-ti-val" value="0.05" step="0.01" min="0">
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="panel-section">
+    <span class="section-label">Appearance</span>
+    <div class="row">
+      <input type="checkbox" id="a-ballsize"> <label for="a-ballsize">Ball size by value</label>
+    </div>
+    <div class="row">
+      <label style="color:rgba(0,20,80,0.3);font-size:10px">Ball scale</label>
+      <input type="range" id="a-ballsize-val" min="0.3" max="2.5" step="0.1" value="1">
+    </div>
+    <div class="row">
+      <input type="checkbox" id="a-arcwidth" checked> <label for="a-arcwidth">Arc width by value</label>
+    </div>
+    <div class="row">
+      <label style="color:rgba(0,20,80,0.3);font-size:10px">Arc scale</label>
+      <input type="range" id="a-arcwidth-val" min="0.5" max="3" step="0.1" value="1">
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="panel-section">
+    <span class="section-label">Labels</span>
+    <div class="row">
+      <input type="checkbox" id="l-labels" checked> <label for="l-labels">Show all labels</label>
+    </div>
+    <div class="row">
+      <input type="checkbox" id="l-di"> <label for="l-di">Show DI values</label>
+    </div>
+    <div class="row">
+      <input type="checkbox" id="l-kpi"> <label for="l-kpi">Show node KPIs</label>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="panel-section">
+    <span class="section-label">Navigation</span>
+    <div class="row">
+      <input type="checkbox" id="n-rotate"> <label for="n-rotate">Auto rotate</label>
+    </div>
+    <div class="row">
+      <input type="checkbox" id="n-topview"> <label for="n-topview">Top view</label>
+    </div>
+  </div>
+</aside>
+
+<!-- EMPTY STATE -->
+<div id="empty-state">
+  <div class="es-logo">◎</div>
+  <div class="es-title">SUPRA Visual Explorer</div>
+  <div class="es-sub">Open an impact matrix (Excel or CSV) to begin</div>
+</div>
+
+<!-- DETAIL CARD -->
+<div id="detail-card">
+  <div class="dc-name" id="dc-name"></div>
+  <div class="dc-section">
+    <div class="dc-section-label">Outgoing (causes)</div>
+    <div id="dc-out"></div>
+  </div>
+  <div class="dc-section">
+    <div class="dc-section-label">Incoming (effects on this node)</div>
+    <div id="dc-in"></div>
+  </div>
+  <div class="dc-ti" id="dc-ti"></div>
+</div>
+
+<!-- TOOLTIP -->
+<div id="tooltip"></div>
+<div id="loading">Loading…</div>
+
+<!-- THREE.JS (local) -->
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/RoomEnvironment.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+
+<script>
+'use strict';
+
+// ─── State ───────────────────────────────────────────────────────────────────
+const S = {
+  nodes: [],
+  impactMatrix: [],
+  totalMatrix: [],
+  sigMatrix: null,
+  positions: [],
+  nodeMeshes: [],
+  labelSprites: [],
+  diLabelSprites: [],
+  kpiSprites: [],
+  arrowObjects: [],
+  orbitRing: null,
+  focusedNode: -1,
+  filterSig: false,   sigThresh: 0.05,
+  filterDI:  false,   diThresh:  0.10,
+  filterTI:  true,    tiThresh:  0.05,
+  ballAuto: false,  ballScale: 1.0,
+  arcAuto:  true,   arcScale:  1.0,
+  showLabels: true,
+  showDI:     false,
+  showKPI:    false,
+  autoRotate: false,
+  topView:    false,
+  camTarget:  null,
+};
+
+// ─── Three.js Setup ──────────────────────────────────────────────────────────
+const canvas = document.getElementById('canvas');
+const renderer = new THREE.WebGLRenderer({
+  canvas,
+  antialias: true,
+  alpha: false,
+  preserveDrawingBuffer: true,
+});
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = false;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.3;
+if (THREE.SRGBColorSpace !== undefined) renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+
+// Light theme — clean white/sky background
+renderer.setClearColor(0xf2f5fa, 1);
+
+// Lights — bright airy setup for light theme
+const ambientLight = new THREE.AmbientLight(0xe8f0ff, 1.4);
+scene.add(ambientLight);
+
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+keyLight.position.set(14, 24, 14);
+scene.add(keyLight);
+
+const fillLight = new THREE.DirectionalLight(0xc0d8ff, 0.6);
+fillLight.position.set(-12, 4, -8);
+scene.add(fillLight);
+
+const rimLight = new THREE.DirectionalLight(0xc8ff40, 0.3);
+rimLight.position.set(0, -10, -18);
+scene.add(rimLight);
+
+// Very subtle particle field (barely visible on light bg)
+(function addParticles() {
+  const count = 280;
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 200;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0x8899bb, size: 0.06, transparent: true, opacity: 0.22 })));
+
+  // Navy wisps
+  const nc = 80;
+  const np = new Float32Array(nc * 3);
+  for (let i = 0; i < nc; i++) {
+    const r = 35 + Math.random() * 55;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = (Math.random() - 0.5) * Math.PI * 0.6;
+    np[i*3]   = r * Math.cos(theta) * Math.cos(phi);
+    np[i*3+1] = r * Math.sin(phi) * 0.4;
+    np[i*3+2] = r * Math.sin(theta) * Math.cos(phi);
+  }
+  const ng = new THREE.BufferGeometry();
+  ng.setAttribute('position', new THREE.BufferAttribute(np, 3));
+  scene.add(new THREE.Points(ng, new THREE.PointsMaterial({ color: 0x0a1840, size: 0.25, transparent: true, opacity: 0.10 })));
+})();
+
+// Environment for reflections
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+const roomEnv = new THREE.RoomEnvironment();
+const envTexture = pmrem.fromScene(roomEnv).texture;
+scene.environment = envTexture;
+roomEnv.dispose();
+
+// Camera
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(0, 9, 30);
+camera.lookAt(0, 0, 0);
+
+// Controls
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.minDistance = 4;
+controls.maxDistance = 90;
+controls.autoRotateSpeed = 0.7;
+
+// Raycaster
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+// ─── Math: Total Impact via matrix inversion ─────────────────────────────────
+function matMul(A, B) {
+  return A.map((row, i) => B[0].map((_, j) => row.reduce((s, _, k) => s + A[i][k] * B[k][j], 0)));
+}
+function matSub(A, B) { return A.map((r, i) => r.map((v, j) => v - B[i][j])); }
+function identity(n) { return Array.from({length:n}, (_, i) => Array.from({length:n}, (_, j) => i===j?1:0)); }
+
+function matInv(M) {
+  const n = M.length;
+  const A = M.map(r => [...r]);
+  const I = identity(n);
+  for (let col = 0; col < n; col++) {
+    let pivotRow = -1, pivotVal = 0;
+    for (let row = col; row < n; row++) {
+      if (Math.abs(A[row][col]) > pivotVal) { pivotVal = Math.abs(A[row][col]); pivotRow = row; }
+    }
+    if (pivotRow === -1 || pivotVal < 1e-10) return null;
+    [A[col], A[pivotRow]] = [A[pivotRow], A[col]];
+    [I[col], I[pivotRow]] = [I[pivotRow], I[col]];
+    const scale = A[col][col];
+    for (let j = 0; j < n; j++) { A[col][j] /= scale; I[col][j] /= scale; }
+    for (let row = 0; row < n; row++) {
+      if (row === col) continue;
+      const factor = A[row][col];
+      for (let j = 0; j < n; j++) { A[row][j] -= factor * A[col][j]; I[row][j] -= factor * I[col][j]; }
+    }
+  }
+  return I;
+}
+
+function computeTotalImpact(B) {
+  const n = B.length;
+  const I = identity(n);
+  const inv = matInv(matSub(I, B));
+  if (!inv) return B;
+  const ti = matSub(matMul(inv, B), I);
+  return ti.map((r, i) => r.map((v, j) => i === j ? 0 : v));
+}
+
+// ─── Helix Layout ────────────────────────────────────────────────────────────
+function computeHelixPositions(n) {
+  if (n === 1) return [new THREE.Vector3(0, 0, 0)];
+  const R = Math.max(6, n * 0.7);
+  const turns = Math.max(0.75, n / 8);
+  const totalHeight = Math.max(5, n * 0.45);
+  return Array.from({length: n}, (_, i) => {
+    const t = i / (n - 1);
+    const angle = t * turns * 2 * Math.PI;
+    return new THREE.Vector3(R * Math.cos(angle), totalHeight * (t - 0.5), R * Math.sin(angle));
+  });
+}
+
+// ─── Label Sprite (light theme: dark text on white pill) ──────────────────────
+function makeSprite(text, opts = {}) {
+  const fontSize = opts.fontSize || 22;
+  const padding = opts.padding || 14;
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  ctx.font = `bold ${fontSize}px Montserrat, sans-serif`;
+  const textW = ctx.measureText(text).width;
+  c.width = textW + padding * 2 + 6;
+  c.height = fontSize + padding * 1.2;
+
+  // White pill background
+  ctx.fillStyle = opts.bg || 'rgba(255,255,255,0.93)';
+  const r2 = 6, w = c.width, h = c.height;
+  ctx.beginPath();
+  ctx.moveTo(r2, 0); ctx.lineTo(w - r2, 0);
+  ctx.quadraticCurveTo(w, 0, w, r2);
+  ctx.lineTo(w, h - r2); ctx.quadraticCurveTo(w, h, w - r2, h);
+  ctx.lineTo(r2, h); ctx.quadraticCurveTo(0, h, 0, h - r2);
+  ctx.lineTo(0, r2); ctx.quadraticCurveTo(0, 0, r2, 0);
+  ctx.closePath();
+  ctx.fill();
+
+  // SUPRA green accent bar
+  if (!opts.noAccent) {
+    ctx.fillStyle = '#B2FF00';
+    ctx.fillRect(0, 0, 3, h);
+  }
+
+  // Dark navy text
+  ctx.font = `bold ${fontSize}px Montserrat, sans-serif`;
+  ctx.fillStyle = opts.color || '#1a2040';
+  ctx.fillText(text, padding + 3, fontSize + (c.height - fontSize) / 2 - 2);
+
+  const tex = new THREE.CanvasTexture(c);
+  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(opts.scaleX || (c.width / 100) * 1.4, opts.scaleY || (c.height / 100) * 1.4, 1);
+  return sprite;
+}
+
+// ─── Arrow ────────────────────────────────────────────────────────────────────
+function createArrow(fromPos, toPos, value) {
+  const absVal = Math.abs(value);
+  const isPos = value > 0;
+  // SUPRA: neon green (positive) vs navy (negative)
+  const color    = isPos ? 0xB2FF00 : 0x2255ee;
+  const colorHex = isPos ? 0xB2FF00 : 0x2255ee;
+
+  const mid = fromPos.clone().add(toPos).multiplyScalar(0.5);
+  const outDir = mid.clone().normalize();
+  if (outDir.length() < 0.01) outDir.set(0, 1, 0);
+  mid.addScaledVector(outDir, Math.max(2, mid.length() * 0.5));
+
+  const curve = new THREE.QuadraticBezierCurve3(fromPos, mid, toPos);
+
+  const thickness = S.arcAuto
+    ? Math.max(0.012, absVal * 0.10) * S.arcScale
+    : 0.035 * S.arcScale;
+
+  const opacity = Math.min(0.88, 0.40 + absVal * 0.75);
+
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    emissive: new THREE.Color(color),
+    emissiveIntensity: isPos ? 0.9 : 0.7,
+    metalness: 0.0,
+    roughness: 0.15,
+    transparent: true,
+    opacity,
+  });
+
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, thickness, 6, false), mat);
+
+  const tipPos    = curve.getPoint(0.97);
+  const beforeTip = curve.getPoint(0.90);
+  const coneDir   = tipPos.clone().sub(beforeTip).normalize();
+  const coneH = thickness * 9, coneR = thickness * 3.2;
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(coneR, coneH, 8), mat.clone());
+  cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), coneDir);
+  cone.position.copy(tipPos);
+
+  // Subtle glow on light background
+  const glowMat = new THREE.MeshBasicMaterial({
+    color: colorHex, transparent: true,
+    opacity: Math.min(0.10, opacity * 0.13),
+    depthWrite: false,
+  });
+  const glow = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, thickness * 4.5, 5, false), glowMat);
+
+  scene.add(glow);
+  scene.add(tube);
+  scene.add(cone);
+
+  return { tube, cone, glow, mat, curve, value, color };
+}
+
+// ─── Scene Builder ────────────────────────────────────────────────────────────
+function clearScene() {
+  const toRemove = [...S.nodeMeshes, ...S.labelSprites, ...S.diLabelSprites, ...S.kpiSprites];
+  S.nodeMeshes.forEach(m => { if (m.userData.aura) toRemove.push(m.userData.aura); });
+  S.arrowObjects.forEach(a => { toRemove.push(a.tube, a.cone, a.glow); if (a.diSprite) toRemove.push(a.diSprite); });
+  if (S.orbitRing) { toRemove.push(S.orbitRing); if (S.orbitRing._glow) toRemove.push(S.orbitRing._glow); }
+  toRemove.forEach(obj => { if (obj) scene.remove(obj); });
+  S.nodeMeshes = []; S.labelSprites = []; S.diLabelSprites = []; S.kpiSprites = [];
+  S.arrowObjects = []; S.orbitRing = null; S.focusedNode = -1;
+  document.getElementById('detail-card').style.display = 'none';
+}
+
+function passesFilters(di, ti, sig) {
+  if (S.filterDI && Math.abs(di) < S.diThresh) return false;
+  if (S.filterTI && Math.abs(ti) < S.tiThresh) return false;
+  if (S.filterSig && S.sigMatrix && sig > S.sigThresh) return false;
+  return true;
+}
+
+function rebuildScene() {
+  clearScene();
+  const n = S.nodes.length;
+  if (n === 0) return;
+  document.getElementById('empty-state').style.display = 'none';
+  S.positions = computeHelixPositions(n);
+  S.totalMatrix = computeTotalImpact(S.impactMatrix);
+  const nodeTI = S.nodes.map((_, i) => S.totalMatrix[i].reduce((s, v) => s + Math.abs(v), 0));
+  const maxTI = Math.max(...nodeTI, 0.001);
+
+  S.nodeMeshes = S.nodes.map((node, i) => {
+    const baseSize = S.ballAuto ? 0.3 + 0.7 * (nodeTI[i] / maxTI) : 0.5;
+    const size = baseSize * S.ballScale;
+
+    // Dark navy glass sphere — pops against the light background
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0c1e50,
+      metalness: 0.15,
+      roughness: 0.06,
+      transmission: 0.60,
+      thickness: size * 1.0,
+      ior: 1.5,
+      envMapIntensity: 3.0,
+      transparent: true,
+      opacity: 1.0,
+      emissive: new THREE.Color(0x020810),
+      emissiveIntensity: 0.2,
+    });
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(size, 48, 48), glassMat);
+    mesh.position.copy(S.positions[i]);
+    mesh.userData = { nodeIdx: i, baseSize, size };
+    scene.add(mesh);
+
+    // Inner core — neon green glow (visible through dark glass)
+    const coreGeo = new THREE.SphereGeometry(size * 0.34, 16, 16);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: 0x88bb00,
+      emissive: new THREE.Color(0x99cc00),
+      emissiveIntensity: 2.2,
+      metalness: 0.0,
+      roughness: 0.35,
+    });
+    const core = new THREE.Mesh(coreGeo, coreMat);
+    mesh.add(core);
+    mesh.userData.core = core;
+
+    // Outer aura — very subtle navy halo
+    const auraGeo = new THREE.SphereGeometry(size * 1.9, 16, 16);
+    const auraMat = new THREE.MeshBasicMaterial({
+      color: 0x0a1840,
+      transparent: true, opacity: 0.06,
+      depthWrite: false, side: THREE.BackSide,
+    });
+    const aura = new THREE.Mesh(auraGeo, auraMat);
+    scene.add(aura);
+    aura.position.copy(S.positions[i]);
+    mesh.userData.aura = aura;
+
+    // Label
+    if (S.showLabels) {
+      const sprite = makeSprite(node.label);
+      sprite.position.copy(S.positions[i].clone().add(new THREE.Vector3(size + 0.3, size + 0.15, 0)));
+      scene.add(sprite);
+      S.labelSprites.push(sprite);
+    }
+
+    if (S.showKPI) {
+      const tiVal = nodeTI[i].toFixed(2);
+      const kpiSprite = makeSprite(`TI: ${tiVal}`, {fontSize:14, bg:'rgba(255,255,255,0.88)', color:'#5a7a00', noAccent:true});
+      kpiSprite.position.copy(S.positions[i].clone().add(new THREE.Vector3(0, -(size + 0.35), 0)));
+      scene.add(kpiSprite);
+      S.kpiSprites.push(kpiSprite);
+    }
+
+    return mesh;
+  });
+
+  // Arrows
+  let arrowCount = 0;
+  for (let i = 0; i < n; i++) {
+    for (let j = 0; j < n; j++) {
+      if (i === j) continue;
+      const di = S.impactMatrix[i][j];
+      const ti = S.totalMatrix[i][j];
+      const sig = S.sigMatrix ? S.sigMatrix[i][j] : 0;
+      if (di === 0 || !passesFilters(di, ti, sig)) continue;
+      if (arrowCount >= 300) continue;
+      const arrow = createArrow(S.positions[i], S.positions[j], di);
+      arrow.from = i; arrow.to = j; arrow.di = di; arrow.ti = ti;
+      if (S.showDI) {
+        const diSprite = makeSprite(di.toFixed(2), {
+          fontSize: 13, bg: 'rgba(255,255,255,0.88)',
+          color: di > 0 ? '#5a7a00' : '#1a44bb',
+          noAccent: true, scaleX: 0.9, scaleY: 0.35,
+        });
+        diSprite.position.copy(arrow.curve.getPoint(0.5));
+        scene.add(diSprite);
+        arrow.diSprite = diSprite;
+        S.diLabelSprites.push(diSprite);
+      }
+      S.arrowObjects.push(arrow);
+      arrowCount++;
+    }
+  }
+
+  // Orbit ring — navy on light bg
+  const R = S.positions[0] ? Math.sqrt(S.positions[0].x**2 + S.positions[0].z**2) : 8;
+  const ringMat = new THREE.MeshBasicMaterial({ color: 0x0a1840, transparent: true, opacity: 0.14, depthWrite: false });
+  S.orbitRing = new THREE.Mesh(new THREE.TorusGeometry(R, 0.018, 6, 120), ringMat);
+  S.orbitRing.rotation.x = Math.PI / 2;
+  scene.add(S.orbitRing);
+  const ring2Mat = new THREE.MeshBasicMaterial({ color: 0xB2FF00, transparent: true, opacity: 0.06, depthWrite: false });
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(R * 1.02, 0.055, 4, 120), ring2Mat);
+  ring2.rotation.x = Math.PI / 2;
+  scene.add(ring2);
+  S.orbitRing._glow = ring2;
+}
+
+// ─── Filters ─────────────────────────────────────────────────────────────────
+function syncState() {
+  S.filterSig = document.getElementById('f-sig').checked;
+  S.sigThresh  = parseFloat(document.getElementById('f-sig-val').value) || 0.05;
+  S.filterDI   = document.getElementById('f-di').checked;
+  S.diThresh   = parseFloat(document.getElementById('f-di-val').value) || 0.1;
+  S.filterTI   = document.getElementById('f-ti').checked;
+  S.tiThresh   = parseFloat(document.getElementById('f-ti-val').value) || 0.05;
+  S.ballAuto   = document.getElementById('a-ballsize').checked;
+  S.ballScale  = parseFloat(document.getElementById('a-ballsize-val').value) || 1;
+  S.arcAuto    = document.getElementById('a-arcwidth').checked;
+  S.arcScale   = parseFloat(document.getElementById('a-arcwidth-val').value) || 1;
+  S.showLabels = document.getElementById('l-labels').checked;
+  S.showDI     = document.getElementById('l-di').checked;
+  S.showKPI    = document.getElementById('l-kpi').checked;
+  S.autoRotate = document.getElementById('n-rotate').checked;
+  S.topView    = document.getElementById('n-topview').checked;
+  controls.autoRotate = S.autoRotate;
+}
+
+let rebuildTimer = null;
+function scheduleRebuild() {
+  syncState();
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(rebuildScene, 130);
+}
+
+document.querySelectorAll('#simplifyer input').forEach(el => {
+  el.addEventListener('change', scheduleRebuild);
+  el.addEventListener('input', scheduleRebuild);
+});
+
+// ─── File Parsing ─────────────────────────────────────────────────────────────
+function parseWorkbook(wb) {
+  const ws1 = wb.Sheets[wb.SheetNames[0]];
+  const raw = XLSX.utils.sheet_to_json(ws1, { header: 1 });
+  if (!raw || raw.length < 2) return null;
+  const effectLabels = raw[0].slice(1).map(v => String(v || '').trim()).filter(Boolean);
+  const causeLabels  = raw.slice(1).map(r => String(r[0] || '').trim()).filter(Boolean);
+  const allLabels = [...new Set([...causeLabels, ...effectLabels])];
+  const n = allLabels.length;
+  if (n === 0) return null;
+  const matrix = Array.from({length: n}, () => new Array(n).fill(0));
+  for (let r = 1; r < raw.length; r++) {
+    const ci = allLabels.indexOf(String(raw[r][0] || '').trim());
+    if (ci < 0) continue;
+    for (let c = 1; c < raw[r].length && (c - 1) < effectLabels.length; c++) {
+      const ei = allLabels.indexOf(effectLabels[c - 1]);
+      if (ei < 0) continue;
+      const val = parseFloat(raw[r][c]);
+      if (!isNaN(val)) matrix[ci][ei] = val;
+    }
+  }
+  return { labels: allLabels, matrix };
+}
+
+function loadImpactFile(file) {
+  document.getElementById('loading').style.display = 'block';
+  const reader = new FileReader();
+  reader.onload = evt => {
+    try {
+      const isCsv = file.name.toLowerCase().endsWith('.csv');
+      const wb = isCsv
+        ? XLSX.read(evt.target.result, { type: 'string' })
+        : XLSX.read(evt.target.result, { type: 'array' });
+      const result = parseWorkbook(wb);
+      if (!result) { alert('Could not parse file.'); return; }
+      S.nodes = result.labels.map((label, index) => ({ label, index }));
+      S.impactMatrix = result.matrix;
+      S.sigMatrix = null;
+      if (!isCsv && wb.SheetNames.length > 1) {
+        const ws2 = wb.Sheets[wb.SheetNames[1]];
+        const r2 = parseWorkbook({ Sheets: { s: ws2 }, SheetNames: ['s'] });
+        if (r2 && r2.matrix.length === S.nodes.length) { S.sigMatrix = r2.matrix; unlockSigFilter(); }
+      }
+      document.getElementById('filename-display').textContent = file.name;
+      syncState();
+      rebuildScene();
+    } catch(e) {
+      console.error(e);
+      alert('Error reading file: ' + e.message);
+    } finally {
+      document.getElementById('loading').style.display = 'none';
+    }
+  };
+  file.name.toLowerCase().endsWith('.csv') ? reader.readAsText(file) : reader.readAsArrayBuffer(file);
+}
+
+function loadSigFile(file) {
+  const reader = new FileReader();
+  reader.onload = evt => {
+    try {
+      const isCsv = file.name.toLowerCase().endsWith('.csv');
+      const wb = isCsv ? XLSX.read(evt.target.result, { type: 'string' }) : XLSX.read(evt.target.result, { type: 'array' });
+      const result = parseWorkbook(wb);
+      if (!result || result.matrix.length !== S.nodes.length) { alert('Significance matrix dimensions do not match.'); return; }
+      S.sigMatrix = result.matrix;
+      unlockSigFilter();
+      scheduleRebuild();
+    } catch(e) { alert('Error reading significance file: ' + e.message); }
+  };
+  file.name.toLowerCase().endsWith('.csv') ? reader.readAsText(file) : reader.readAsArrayBuffer(file);
+}
+
+function unlockSigFilter() {
+  document.getElementById('row-sig').classList.remove('disabled');
+}
+
+document.getElementById('btn-open').addEventListener('click', () => document.getElementById('file-impact').click());
+document.getElementById('btn-open-sig').addEventListener('click', () => {
+  if (S.nodes.length === 0) { alert('Load an impact matrix first.'); return; }
+  document.getElementById('file-sig').click();
+});
+document.getElementById('file-impact').addEventListener('change', e => { if (e.target.files[0]) loadImpactFile(e.target.files[0]); e.target.value = ''; });
+document.getElementById('file-sig').addEventListener('change', e => { if (e.target.files[0]) loadSigFile(e.target.files[0]); e.target.value = ''; });
+
+document.getElementById('btn-save-jpg').addEventListener('click', () => {
+  renderer.render(scene, camera);
+  const a = document.createElement('a');
+  a.href = renderer.domElement.toDataURL('image/jpeg', 0.95);
+  a.download = `causal-network-light-${Date.now()}.jpg`;
+  a.click();
+});
+
+// ─── Node Click / Focus Mode ──────────────────────────────────────────────────
+function setFocus(nodeIdx) {
+  S.focusedNode = nodeIdx;
+
+  // Reset all nodes
+  S.nodeMeshes.forEach((m) => {
+    m.material.emissive.setHex(0x020810);
+    m.material.emissiveIntensity = 0.2;
+    if (m.userData.core) { m.userData.core.material.emissive.setHex(0x99cc00); m.userData.core.material.emissiveIntensity = 2.2; }
+    if (m.userData.aura) { m.userData.aura.material.color.setHex(0x0a1840); m.userData.aura.material.opacity = 0.06; }
+  });
+
+  // Reset arrows
+  S.arrowObjects.forEach(a => {
+    const op = Math.min(0.88, 0.40 + Math.abs(a.value) * 0.75);
+    a.tube.material.color.setHex(a.color); a.tube.material.emissive.setHex(a.color); a.tube.material.opacity = op;
+    a.cone.material.color.setHex(a.color); a.cone.material.emissive.setHex(a.color); a.cone.material.opacity = op;
+    if (a.glow) a.glow.material.opacity = Math.min(0.10, op * 0.13);
+  });
+
+  if (nodeIdx < 0) { document.getElementById('detail-card').style.display = 'none'; return; }
+
+  // Focused node: bright green glow
+  const fm = S.nodeMeshes[nodeIdx];
+  fm.material.emissive.setHex(0xB2FF00);
+  fm.material.emissiveIntensity = 0.4;
+  if (fm.userData.core) { fm.userData.core.material.emissive.setHex(0xB2FF00); fm.userData.core.material.emissiveIntensity = 3.5; }
+  if (fm.userData.aura) { fm.userData.aura.material.color.setHex(0xB2FF00); fm.userData.aura.material.opacity = 0.14; }
+
+  S.arrowObjects.forEach(a => {
+    if (a.from === nodeIdx) {
+      const op = Math.min(0.95, 0.6 + Math.abs(a.value));
+      a.tube.material.opacity = op; a.cone.material.opacity = op;
+      if (a.glow) a.glow.material.opacity = op * 0.22;
+    } else if (a.to === nodeIdx) {
+      a.tube.material.color.setHex(0x6688ff); a.tube.material.emissive.setHex(0x4466cc);
+      a.cone.material.color.setHex(0x6688ff); a.cone.material.emissive.setHex(0x4466cc);
+      const op = Math.min(0.95, 0.6 + Math.abs(a.value));
+      a.tube.material.opacity = op; a.cone.material.opacity = op;
+      if (a.glow) { a.glow.material.color.setHex(0x4466cc); a.glow.material.opacity = op * 0.18; }
+    } else {
+      a.tube.material.opacity = 0.07; a.cone.material.opacity = 0.07;
+      if (a.glow) a.glow.material.opacity = 0.01;
+    }
+  });
+
+  const node = S.nodes[nodeIdx];
+  document.getElementById('dc-name').textContent = node.label;
+
+  const outgoing = [];
+  for (let j = 0; j < S.nodes.length; j++) {
+    if (j === nodeIdx) continue;
+    const v = S.impactMatrix[nodeIdx][j];
+    if (v !== 0) outgoing.push({ label: S.nodes[j].label, value: v });
+  }
+  outgoing.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+  const dcOut = document.getElementById('dc-out');
+  dcOut.innerHTML = '';
+  (outgoing.length > 0 ? outgoing.slice(0, 6) : [{label:'—', value:null}]).forEach(item => {
+    const row = document.createElement('div'); row.className = 'dc-row';
+    const lbl = document.createElement('span'); lbl.className = 'dc-label'; lbl.textContent = item.label;
+    const val = document.createElement('span');
+    val.className = 'dc-val ' + (item.value > 0 ? 'pos' : item.value < 0 ? 'neg' : '');
+    val.textContent = item.value !== null ? item.value.toFixed(3) : '';
+    row.appendChild(lbl); row.appendChild(val); dcOut.appendChild(row);
+  });
+
+  const incoming = [];
+  for (let i = 0; i < S.nodes.length; i++) {
+    if (i === nodeIdx) continue;
+    const v = S.impactMatrix[i][nodeIdx];
+    if (v !== 0) incoming.push({ label: S.nodes[i].label, value: v });
+  }
+  incoming.sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+  const dcIn = document.getElementById('dc-in');
+  dcIn.innerHTML = '';
+  (incoming.length > 0 ? incoming.slice(0, 6) : [{label:'—', value:null}]).forEach(item => {
+    const row = document.createElement('div'); row.className = 'dc-row';
+    const lbl = document.createElement('span'); lbl.className = 'dc-label'; lbl.textContent = item.label;
+    const val = document.createElement('span');
+    val.className = 'dc-val ' + (item.value > 0 ? 'pos' : item.value < 0 ? 'neg' : '');
+    val.textContent = item.value !== null ? item.value.toFixed(3) : '';
+    row.appendChild(lbl); row.appendChild(val); dcIn.appendChild(row);
+  });
+
+  const totalOut = S.totalMatrix[nodeIdx] ? S.totalMatrix[nodeIdx].reduce((s, v) => s + Math.abs(v), 0) : 0;
+  document.getElementById('dc-ti').textContent = `Total outgoing impact: ${totalOut.toFixed(3)}`;
+  document.getElementById('detail-card').style.display = 'block';
+}
+
+renderer.domElement.addEventListener('click', e => {
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(S.nodeMeshes);
+  if (hits.length > 0) {
+    const idx = hits[0].object.userData.nodeIdx;
+    setFocus(idx === S.focusedNode ? -1 : idx);
+  } else if (S.focusedNode >= 0) setFocus(-1);
+});
+
+// ─── Hover Tooltip ────────────────────────────────────────────────────────────
+const tooltip = document.getElementById('tooltip');
+renderer.domElement.addEventListener('mousemove', e => {
+  const rect = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(S.nodeMeshes);
+  if (hits.length > 0) {
+    tooltip.textContent = S.nodes[hits[0].object.userData.nodeIdx].label;
+    tooltip.style.display = 'block';
+    tooltip.style.left = (e.clientX + 14) + 'px';
+    tooltip.style.top  = (e.clientY - 8) + 'px';
+    document.body.style.cursor = 'pointer';
+  } else {
+    tooltip.style.display = 'none';
+    document.body.style.cursor = '';
+  }
+});
+
+// ─── Render Loop ─────────────────────────────────────────────────────────────
+const CAM_TOP = new THREE.Vector3(0, 55, 0.01);
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (S.topView) {
+    camera.position.lerp(CAM_TOP, 0.06);
+    camera.lookAt(0, 0, 0);
+    controls.enabled = false;
+  } else {
+    controls.enabled = true;
+  }
+
+  // Core pulse
+  const t = performance.now() * 0.001;
+  S.nodeMeshes.forEach((m, i) => {
+    if (S.focusedNode === i) return;
+    if (m.userData.core) m.userData.core.material.emissiveIntensity = 1.8 + 0.6 * Math.sin(t * 0.9 + i * 1.1);
+    if (m.userData.aura && S.focusedNode < 0)
+      m.userData.aura.material.opacity = 0.04 + 0.022 * Math.sin(t * 0.7 + i * 0.9);
+  });
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+// ─── Resize ───────────────────────────────────────────────────────────────────
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Opening dolly
+camera.position.set(0, 18, 70);
+const dollyTarget = new THREE.Vector3(0, 9, 30);
+let dollyDone = false;
+const origUpdate = controls.update.bind(controls);
+controls.update = function() {
+  if (!dollyDone) {
+    camera.position.lerp(dollyTarget, 0.04);
+    if (camera.position.distanceTo(dollyTarget) < 0.3) { dollyDone = true; camera.position.copy(dollyTarget); }
+    camera.lookAt(0, 0, 0);
+  }
+  return origUpdate();
+};
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') setFocus(-1);
+  if (e.key === 't' || e.key === 'T') { const cb = document.getElementById('n-topview'); cb.checked = !cb.checked; scheduleRebuild(); }
+  if (e.key === 'r' || e.key === 'R') { const cb = document.getElementById('n-rotate'); cb.checked = !cb.checked; scheduleRebuild(); }
+});
+</script>
+</body>
+</html>
